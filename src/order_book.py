@@ -2,6 +2,7 @@ class OrderBook:
     def __init__(self):
         self.bids = []
         self.asks = []
+        self.trades = [] # trade history
 
 
     def add_order(self, side, price, quantity):
@@ -37,25 +38,31 @@ class OrderBook:
         if side == 'bid':
             while self.asks and self.get_best_ask() <= price and quantity > 0:
                 best_ask_price, best_ask_quantity = self.asks[0]
-                if quantity >= best_ask_quantity:
-                    quantity -= best_ask_quantity
+                trade_quantity = min(quantity, best_ask_quantity)
+                remaining_quantity = best_ask_quantity - trade_quantity
+                
+                quantity -= trade_quantity
+                if remaining_quantity == 0:
                     self.asks.pop(0)  # Remove the matched ask order
-                    
+                    self.trades.append(('bid', best_ask_price, trade_quantity))
                 else:
-                    self.asks[0] = (best_ask_price, best_ask_quantity - quantity)
-                    quantity = 0
+                    self.asks[0] = (best_ask_price, remaining_quantity)
+                    self.trades.append(('bid', best_ask_price, trade_quantity))
+                
                     
 
         elif side == 'ask':
             while self.bids and self.get_best_bid() >= price and quantity > 0:
                 best_bid_price, best_bid_quantity = self.bids[0]
-                if quantity >= best_bid_quantity:
-                    quantity -= best_bid_quantity
+                trade_quantity = min(quantity, best_bid_quantity)
+                remaining_quantity = best_bid_quantity - trade_quantity
+                quantity -= trade_quantity
+                if remaining_quantity == 0:
                     self.bids.pop(0)  # Remove the matched bid order
-                    
+                    self.trades.append(('ask', best_bid_price, trade_quantity))
                 else:
-                    self.bids[0] = (best_bid_price, best_bid_quantity - quantity)
-                    quantity = 0
+                    self.bids[0] = (best_bid_price, remaining_quantity)
+                    self.trades.append(('ask', best_bid_price, trade_quantity))
                     
 
         if quantity > 0:
@@ -68,10 +75,11 @@ class OrderBook:
             
 
 book = OrderBook()
+book.add_order('bid', 100.00, 5)
+book.add_order('bid', 99.90, 10)
 
-book.asks = [(100.10, 5), (100.20, 10)]
-remaining = book.match_order('bid', 100.20, 12)
+remaining = book.match_order('ask', 99.90, 8)
 
-print("Remaining quantity:", remaining)
-print("Bids:", book.bids)
-print("Asks:", book.asks)
+print(remaining)
+print(book.bids)
+print(book.trades)
