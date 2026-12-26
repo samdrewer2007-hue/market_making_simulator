@@ -79,3 +79,24 @@ class Agent:
             self.shares -= trade_quantity
 
         return remaining_quantity
+
+    def act(self, price):
+        if price <= 0:
+            raise ValueError('Price must be positive')
+        status = random.choice(['buy', 'sell', 'hold'])
+        if status == 'buy':
+            order_size = self.get_buy_order_size(price)
+            if order_size > 0:
+                trade = self.buy(price, order_size)
+            else:
+                trade = None  # Do nothing if size = 0
+        elif status == 'sell':
+            order_size = self.get_sell_order_size()
+            if order_size > 0:
+                trade = self.sell(price, order_size)
+            else:
+                trade = None  # Do nothing if size = 0
+                     
+        elif status == 'hold':  
+            trade = None  # Do nothing
+        return trade
