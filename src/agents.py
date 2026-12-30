@@ -23,7 +23,7 @@ class Agent:
             raise ValueError("Invalid risk level")
 
     def get_sell_order_size(self):
-        if self.shares <= 0:
+        if self.shares < 0:
             raise ValueError("Shares must be positive.")
         # Determine order size based on risk level and current holdings
         if self.risk_level == 'conservative':
@@ -45,16 +45,9 @@ class Agent:
             raise ValueError("Price must be positive.")
         if self.cash < price * quantity:
             raise ValueError("Insufficient cash to place buy order.")
-    
-        previous_trades = len(self.exchange.book.trades)
-    
-        remaining_quantity = self.exchange.place_order('bid', price, quantity)
         
-        new_trades = self.exchange.book.trades[previous_trades:]
-        for trade in new_trades:
-            side, trade_price, trade_quantity = trade
-            self.cash -= trade_quantity * trade_price
-            self.shares += trade_quantity
+        remaining_quantity = self.exchange.place_order('bid', price, quantity, self)
+        
 
         return remaining_quantity
 
@@ -67,16 +60,9 @@ class Agent:
             raise ValueError("Price must be positive.")
         if self.shares < quantity:
             raise ValueError("Insufficient shares to place sell order.")
-    
-        previous_trades = len(self.exchange.book.trades)
-    
-        remaining_quantity = self.exchange.place_order('ask', price, quantity)
         
-        new_trades = self.exchange.book.trades[previous_trades:]
-        for trade in new_trades:
-            side, trade_price, trade_quantity = trade
-            self.cash += trade_quantity * trade_price
-            self.shares -= trade_quantity
+        remaining_quantity = self.exchange.place_order('ask', price, quantity, self)
+        
 
         return remaining_quantity
 
